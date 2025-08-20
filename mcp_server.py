@@ -47,15 +47,6 @@ def get_price_from_csv(symbol: str) -> Optional[float]:
         return None
 
 def get_stock_price_with_fallback(symbol: str) -> tuple[Optional[float], str]:
-    """
-    Get stock price with fallback mechanism.
-    
-    Parameters:
-        symbol: Stock ticker symbol
-        
-    Returns:
-        Tuple of (price, source) where source is 'yfinance' or 'csv'
-    """
     # Try yfinance first
     try:
         ticker = yf.Ticker(symbol)

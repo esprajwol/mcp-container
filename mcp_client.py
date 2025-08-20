@@ -44,34 +44,6 @@ def fetch_tool_identifier_prompt():
     return tool_identifier_prompt
 
 async def generate_response(user_query: str, tools_description: str):
-    """
-    Generate AI response to identify appropriate tool for user query.
-    
-    This function uses Google's Gemini AI model to analyze the user query against
-    available MCP server tools and returns the identified tool with its arguments.
-    
-    Args:
-        user_query (str): The user's input query that needs to be resolved
-        tools_description (str): Description of available MCP server tools
-        
-    Returns:
-        dict: A dictionary containing:
-            - user_query: The original user query
-            - tool_identified: Name of the identified tool
-            - arguments: Dictionary of arguments for the tool
-            
-    Raises:
-        Exception: If API key is missing or AI model fails to respond
-        json.JSONDecodeError: If the AI response cannot be parsed as JSON
-        
-    Example:
-        >>> await generate_response("What's the weather?", "get_weather: Gets weather data")
-        {
-            "user_query": "What's the weather?",
-            "tool_identified": "get_weather",
-            "arguments": {"location": "default"}
-        }
-    """
     api_key = os.getenv("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
     
@@ -94,7 +66,7 @@ async def generate_response(user_query: str, tools_description: str):
     
 async def main(user_input: str):
     print("-"*50)
-    print("The User Input is : ", user_input)
+    print("The User Input is: ", user_input)
     server_params = StdioServerParameters(
             command="python3",
             args=["mcp_server.py"],
@@ -111,13 +83,13 @@ async def main(user_input: str):
                         print("[agent] MCP session initialized")
 
                         tools = await session.list_tools()
-                        print("list of tools: ", tools)
+
                         tools_description = ""
                         for each_tool in tools.tools:
                             current_tool_description = "Tool - " + each_tool.name + ":" + "\n"
                             current_tool_description += each_tool.description + "\n"
                             tools_description +=  current_tool_description + "\n"
-
+                        
                         request_json = await generate_response(user_query=user_input, tools_description=tools_description)
                         print(f"To execute the User Query: {user_input} - The Identified tool is {request_json['tool_identified']}, and the parameters required are {request_json['arguments']}")
                         response = await session.call_tool(request_json["tool_identified"], arguments=request_json["arguments"])
